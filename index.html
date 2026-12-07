@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#123d33">
+<meta name="description" content="Mapas offline, PDF georreferenciado, trilhas e fichas de afloramento">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GeoTrilha">
+<title>GeoTrilha</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map" aria-label="Mapa"></div>
+
+<header class="top">
+  <button id="gpsChip" class="gpschip" data-q="searching" aria-label="Minha posição">
+    <i class="q"></i><span><b id="gpsL1">Procurando GPS…</b><small id="gpsL2">Fique em local aberto</small></span>
+  </button>
+  <div class="topr">
+    <span class="offbadge">Offline</span>
+    <button id="btnLayers" class="fab sm" aria-label="Mapas e camadas"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+    <button id="btnMenu" class="fab sm" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<div class="banners">
+  <div id="mapTitle" class="banner pdfb" hidden><span><small>Mapa PDF</small><b id="mapTitleText"></b></span><button id="btnCloseMap" class="btn small">Mapa geral</button></div>
+  <div id="recBanner" class="banner recb" hidden><i class="recdot"></i><span id="recText"></span><button id="recPause" class="iconbtn" aria-label="Pausar"></button><button id="recStop" class="iconbtn" aria-label="Parar"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button></div>
+  <div id="navBanner" class="banner navb" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg><span id="navText"></span><button id="navClose" class="iconbtn" aria-label="Parar navegação"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="offBanner" class="banner offb" hidden></div>
+  <div id="updBanner" class="banner updb" hidden><span>Nova versão do app disponível.</span><button class="btn small primary">Atualizar</button></div>
+</div>
+
+<div class="sidefabs">
+  <button id="btnZoomIn" class="fab sm" aria-label="Aproximar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="btnZoomOut" class="fab sm" aria-label="Afastar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+  <button id="btnLocate" class="fab loc" aria-label="Centralizar na minha posição"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
+</div>
+<div id="scale" class="scale"><span>–</span></div>
+<div id="north" class="north" hidden aria-label="Norte"><svg viewBox="0 0 24 40" width="22" height="36"><path d="M12 2l8 22-8-5-8 5z" fill="#d62828" stroke="#fff" stroke-width="1.5"/><text x="12" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#111" stroke="#fff" stroke-width="2.5" paint-order="stroke">N</text></svg></div>
+
+<div id="crosshair" class="crosshair" hidden aria-hidden="true"></div>
+<div id="areaFrame" class="areaframe" hidden aria-hidden="true"></div>
+
+<nav id="toolbar" class="toolbar" aria-label="Ferramentas">
+  <button data-act="point"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Ponto</span></button>
+  <button data-act="outcrop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18l3.5-7 4 2.5L14 6l7 12z"/><path d="M8.5 15.5l3-1.5M13 12.5l3 2"/></svg><span>Afloramento</span></button>
+  <button data-act="track" class="trk"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>Trilha</span></button>
+  <button data-act="draw"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8l7-4 7 5-2 9H7z"/></svg><span>Desenhar</span></button>
+  <button data-act="list"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Lista</span></button>
+</nav>
+<div id="modePanel" class="modepanel" hidden></div>
+
+<div id="backdrop" class="backdrop" hidden></div>
+<section id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab" aria-hidden="true"></div>
+  <header class="sheet-h"><h2 id="sheetTitle"></h2><button id="sheetClose" class="iconbtn" aria-label="Fechar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="sheetBody" class="sheet-b"></div>
+  <footer id="sheetFoot" class="sheet-f" hidden></footer>
+</section>
+
+<div id="dialog" class="dialog" hidden></div>
+<div id="progress" class="progress" hidden></div>
+<div id="viewer" class="viewer" hidden></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:24px">O GeoTrilha precisa de JavaScript.</p></noscript>
+<script src="leaflet.js"></script>
+<script src="proj4.js"></script>
+<script src="piexif.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
